@@ -22,8 +22,8 @@ export function ArticleContentRenderer({
     // Strip any stray markdown heading hashes from inline text if present
     const cleanRaw = raw.replace(/^#+\s*/, "");
 
-    // Split by **bold** tokens
-    const parts = cleanRaw.split(/(\*\*[^*]+?\*\*)/g);
+    // Split by **bold** and *italic* tokens
+    const parts = cleanRaw.split(/(\*\*[^*]+?\*\*|\*[^*]+?\*)/g);
     return parts.map((part, idx) => {
       if (part.startsWith("**") && part.endsWith("**")) {
         const boldText = part.slice(2, -2).trim();

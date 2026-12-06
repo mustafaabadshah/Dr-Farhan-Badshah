@@ -93,11 +93,16 @@ function ArticleDetailPage() {
       el.href = href;
     };
 
+    const rawImage = article.imageUrl || DEFAULT_ARTICLE_IMAGE;
+    const resolvedImage = rawImage.startsWith("http")
+      ? rawImage
+      : `https://farhanbadshah.com${rawImage.startsWith("/") ? "" : "/"}${rawImage}`;
+
     setMeta("name", "description", article.description || "");
     setMeta(
       "name",
       "keywords",
-      `${article.category}, sports physiotherapy Islamabad, Dr Farhan Badshah, rehabilitation guide`,
+      `${article.title}, ${article.category}, physiotherapy Islamabad, Dr Farhan Badshah, rehabilitation guide`,
     );
     setMeta("name", "author", hero.name || "Dr. Farhan Badshah");
 
@@ -110,14 +115,14 @@ function ArticleDetailPage() {
     setMeta("property", "og:title", article.title);
     setMeta("property", "og:description", article.description || "");
     setMeta("property", "og:url", canonical);
-    setMeta("property", "og:image", article.imageUrl || DEFAULT_ARTICLE_IMAGE);
+    setMeta("property", "og:image", resolvedImage);
     setMeta("property", "og:site_name", "Dr. Farhan Badshah Physiotherapy");
 
     // Twitter Card
     setMeta("name", "twitter:card", "summary_large_image");
     setMeta("name", "twitter:title", article.title);
     setMeta("name", "twitter:description", article.description || "");
-    setMeta("name", "twitter:image", article.imageUrl || DEFAULT_ARTICLE_IMAGE);
+    setMeta("name", "twitter:image", resolvedImage);
 
     // Schema.org MedicalWebPage JSON-LD
     let scriptEl = document.getElementById(
@@ -134,7 +139,7 @@ function ArticleDetailPage() {
       "@type": "MedicalWebPage",
       headline: article.title,
       description: article.description,
-      image: article.imageUrl || DEFAULT_ARTICLE_IMAGE,
+      image: resolvedImage,
       url: canonical,
       author: {
         "@type": "Physician",

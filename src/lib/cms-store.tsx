@@ -282,6 +282,80 @@ const DEFAULT_STATS: StatItem[] = [
 
 export const DEFAULT_ARTICLES: ArticleItem[] = [
   {
+    id: "art-2",
+    title: "Frozen Shoulder and Physiotherapy Management",
+    slug: "frozen-shoulder-physiotherapy-management-islamabad",
+    category: "MSK Physiotherapy",
+    readTime: "5 min read",
+    date: "December 2026",
+    imageUrl:
+      "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1200&auto=format&fit=crop&q=80",
+    description:
+      "Evidence-based guide on Frozen Shoulder (adhesive capsulitis): causes, stages (freezing, frozen, thawing), red flags, and physiotherapy management in Islamabad by Dr. Farhan Badshah.",
+    content: `# Frozen Shoulder and Physiotherapy Management
+
+Frozen shoulder, medically known as **adhesive capsulitis**, is a condition that causes *pain, stiffness, and a gradual loss of shoulder movement*. Simple activities such as reaching overhead, dressing, fastening a seatbelt, or sleeping on the affected side may become difficult. With an accurate assessment and an **individualised physiotherapy plan**, symptoms can be managed and shoulder function can improve.
+
+## What Is a Frozen Shoulder?
+
+Frozen shoulder develops when the **capsule surrounding the shoulder joint** becomes inflamed, thickened, and tight. This restricts both *active movement* and movement when the arm is gently moved by someone else. **External rotation** is often particularly limited.
+
+The condition may develop without a clear cause (**primary frozen shoulder**) or follow an injury, surgery, or a period of reduced shoulder movement (**secondary frozen shoulder**).
+
+It is more common in **adults between 40 and 65**. **Diabetes** and **thyroid disorders** are important associated risk factors, while previous shoulder injury or surgery may also increase the risk.
+
+## Common Symptoms and Stages of Frozen Shoulder
+
+Typical symptoms include a *deep shoulder ache*, pain that may be **worse at night**, increasing stiffness, and difficulty reaching above or behind the body.
+
+### Three Overlapping Stages of Frozen Shoulder
+
+• **Freezing Stage**: Pain gradually increases and shoulder movement becomes more restricted.
+• **Frozen Stage**: Pain may settle somewhat, but stiffness continues to limit everyday activities.
+• **Thawing Stage**: Movement gradually improves, although recovery can take many months.
+
+*The duration varies from person to person, and full recovery is not guaranteed to follow a fixed timeline.*
+
+## How Physiotherapy Helps Frozen Shoulder
+
+Frozen shoulder physiotherapy treatment is tailored to the person's symptoms, movement restriction, and stage of recovery.
+
+### Key Components of Physiotherapy Treatment
+
+1. **Physiotherapy Assessment**: Reviewing pain, active and passive shoulder movement, daily limitations, and relevant medical history.
+2. **Gentle Joint Mobilisation**: Appropriate hands-on techniques to help manage pain and improve joint movement.
+3. **Guided Exercises**: Pendulum movements, supported arm raises, and carefully selected stretches to maintain or gradually improve mobility.
+4. **Progressive Strengthening**: As pain allows, exercises for the rotator cuff and shoulder-blade muscles help rebuild strength and control.
+5. **Home Exercise Programme**: A simple, personalised routine supports progress between appointments.
+6. **Activity and Sleep Advice**: Practical adjustments can reduce unnecessary strain and make daily tasks more manageable.
+
+> **Clinical Caution:** During the painful stage, forcing the shoulder through intense stretches may aggravate symptoms. Exercise intensity should therefore match your comfort and be progressed gradually under professional guidance.
+
+## When Should You Seek Physiotherapy?
+
+If shoulder pain and stiffness are **persistent, worsening, or affecting sleep and daily activities**, seek an assessment from a qualified healthcare professional.
+
+### Red Flags Requiring Prompt Medical Assessment
+
+• **Fever, redness, or heat** around the shoulder joint
+• **Unexplained weight loss**
+• A **visible deformity** or **severe pain after an injury**
+
+*Prompt medical assessment is important because other conditions may cause similar symptoms.*
+
+## Take the First Step Towards Better Shoulder Movement
+
+Recovery from frozen shoulder can be gradual, but the right guidance can help you **manage pain, maintain movement, and work towards better function**. An individualised physiotherapy programme, consistent home exercises, and realistic goals are important parts of rehabilitation.
+
+Do not ignore persistent shoulder stiffness. Seek an assessment to understand the cause and the most suitable treatment approach.
+
+*Disclaimer: This article is for general information and does not replace an individual medical assessment or treatment advice.*
+
+**Dr. Farhan Badshah – Sports and Orthopedic Physiotherapist**
+Ali Medical Center, F-8 Markaz, Islamabad`,
+    featured: true,
+  },
+  {
     id: "art-1",
     title:
       "Sports Injury Prevention and Rehabilitation: A Complete Guide to Safe Recovery",
