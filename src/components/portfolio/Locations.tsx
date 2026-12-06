@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
-import { Clock, MapPin, Navigation as NavIcon, Calendar, CheckCircle2, Phone } from "lucide-react";
+import { Clock, MapPin, Navigation as NavIcon, Calendar, CheckCircle2, Phone, ArrowRight } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useCMS, type ClinicItem } from "@/lib/cms-store";
+import clinicProfiles from "@/data/islamabad-clinics-seo.json";
 
 interface LocationsProps {
   onSelectClinic?: (clinicName: string) => void;
@@ -76,7 +78,7 @@ export function Locations({ onSelectClinic }: LocationsProps) {
               id="locations-heading"
               className="mt-3 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl"
             >
-              Three premier clinics across Islamabad.
+              Physiotherapist in F-8, G-8 &amp; Blue Area, Islamabad.
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
               Consult Dr. Farhan at your nearest Islamabad center during scheduled clinical hours. Live operating status updated in real-time.
@@ -94,6 +96,9 @@ export function Locations({ onSelectClinic }: LocationsProps) {
               const status = getClinicStatus(clinic);
               const shiftNames = ["Morning Shift", "Afternoon Shift", "Evening Shift"];
               const shiftLabel = shiftNames[index] || `Shift ${index + 1}`;
+              const matchedProfile = clinicProfiles.find((p) =>
+                clinic.name.toLowerCase().includes(p.clinicName.toLowerCase()),
+              );
               return (
                 <article
                   key={clinic.id || clinic.name}
@@ -164,6 +169,16 @@ export function Locations({ onSelectClinic }: LocationsProps) {
                       <NavIcon size={16} className="mr-2 text-primary" /> View Map & Directions
                     </a>
                   </Button>
+                  {matchedProfile && (
+                    <Link
+                      to="/islamabad/$slug"
+                      params={{ slug: matchedProfile.slug }}
+                      className="inline-flex items-center justify-center gap-1.5 pt-1 text-xs font-bold text-primary hover:underline"
+                    >
+                      <span>{matchedProfile.sector} Clinic Guide</span>
+                      <ArrowRight size={13} />
+                    </Link>
+                  )}
                 </div>
               </article>
             );

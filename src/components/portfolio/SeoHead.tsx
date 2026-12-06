@@ -136,6 +136,8 @@ export function SeoHead() {
         "sameAs": [
           hero.oladocUrl,
           hero.marhamUrl,
+          "https://instacare.pk/doctors/islamabad/physiotherapist/dr-farhan-badshah",
+          "https://alimedical.org/team-member/dr-farhan-badshah/",
           contact.googleBusinessUrl,
           contact.facebookUrl,
           contact.instagramUrl,

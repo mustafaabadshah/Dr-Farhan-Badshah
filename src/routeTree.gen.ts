@@ -14,6 +14,7 @@ import { Route as SplatRouteImport } from './routes/$'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ArticlesIndexRouteImport } from './routes/articles.index'
 import { Route as ArticlesSlugRouteImport } from './routes/articles.$slug'
+import { Route as IslamabadSlugRouteImport } from './routes/islamabad.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,12 +41,18 @@ const ArticlesSlugRoute = ArticlesSlugRouteImport.update({
   path: '/articles/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IslamabadSlugRoute = IslamabadSlugRouteImport.update({
+  id: '/islamabad/$slug',
+  path: '/islamabad/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/admin': typeof AdminRoute
   '/articles/$slug': typeof ArticlesSlugRoute
+  '/islamabad/$slug': typeof IslamabadSlugRoute
   '/articles/': typeof ArticlesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/$': typeof SplatRoute
   '/admin': typeof AdminRoute
   '/articles/$slug': typeof ArticlesSlugRoute
+  '/islamabad/$slug': typeof IslamabadSlugRoute
   '/articles': typeof ArticlesIndexRoute
 }
 export interface FileRoutesById {
@@ -61,14 +69,29 @@ export interface FileRoutesById {
   '/$': typeof SplatRoute
   '/admin': typeof AdminRoute
   '/articles/$slug': typeof ArticlesSlugRoute
+  '/islamabad/$slug': typeof IslamabadSlugRoute
   '/articles/': typeof ArticlesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$' | '/admin' | '/articles/$slug' | '/articles/'
+  fullPaths:
+    | '/'
+    | '/$'
+    | '/admin'
+    | '/articles/$slug'
+    | '/islamabad/$slug'
+    | '/articles/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/admin' | '/articles/$slug' | '/articles'
-  id: '__root__' | '/' | '/$' | '/admin' | '/articles/$slug' | '/articles/'
+  to:
+    '/' | '/$' | '/admin' | '/articles/$slug' | '/islamabad/$slug' | '/articles'
+  id:
+    | '__root__'
+    | '/'
+    | '/$'
+    | '/admin'
+    | '/articles/$slug'
+    | '/islamabad/$slug'
+    | '/articles/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,6 +99,7 @@ export interface RootRouteChildren {
   SplatRoute: typeof SplatRoute
   AdminRoute: typeof AdminRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
+  IslamabadSlugRoute: typeof IslamabadSlugRoute
   ArticlesIndexRoute: typeof ArticlesIndexRoute
 }
 
@@ -116,6 +140,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArticlesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/islamabad/$slug': {
+      id: '/islamabad/$slug'
+      path: '/islamabad/$slug'
+      fullPath: '/islamabad/$slug'
+      preLoaderRoute: typeof IslamabadSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -124,6 +155,7 @@ const rootRouteChildren: RootRouteChildren = {
   SplatRoute: SplatRoute,
   AdminRoute: AdminRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,
+  IslamabadSlugRoute: IslamabadSlugRoute,
   ArticlesIndexRoute: ArticlesIndexRoute,
 }
 export const routeTree = rootRouteImport

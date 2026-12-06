@@ -33,8 +33,8 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
             </span>
           </h1>
 
-          <p className="mt-4 font-display text-lg font-semibold uppercase tracking-[0.15em] text-primary">
-            {hero.title}
+          <p className="mt-4 font-display text-lg font-semibold uppercase tracking-[0.12em] text-primary">
+            {hero.title} — Islamabad (F-8, G-8 &amp; Blue Area)
           </p>
 
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">

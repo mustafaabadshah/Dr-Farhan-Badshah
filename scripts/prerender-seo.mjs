@@ -4,6 +4,7 @@ import path from "node:path";
 const ROOT_DIR = process.cwd();
 const DIST_DIR = path.join(ROOT_DIR, "dist");
 const CMS_PATH = path.join(ROOT_DIR, "src", "data", "cms-data.json");
+const CLINICS_SEO_PATH = path.join(ROOT_DIR, "src", "data", "islamabad-clinics-seo.json");
 const BASE_URL = "https://farhanbadshah.com";
 
 function escapeHtml(str = "") {
@@ -272,7 +273,113 @@ function replaceArticlePageHtml(templateHtml, article, cms) {
   return html;
 }
 
-function buildSitemapXml(articles = []) {
+function replaceClinicPageHtml(templateHtml, profile, cms) {
+  const canonical = `${BASE_URL}/islamabad/${profile.slug}`;
+  const keywords = `physiotherapist in ${profile.sector}, best physiotherapist in Islamabad, ${profile.clinicName} physiotherapist, Dr Farhan Badshah, ${profile.nearbySectors.join(", ")}`;
+  const image = `${BASE_URL}/doc-farhan.png`;
+
+  let html = templateHtml;
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(profile.pageTitle)}</title>`);
+  html = replaceMetaTag(html, "name", "title", profile.pageTitle);
+  html = replaceMetaTag(html, "name", "description", profile.metaDescription);
+  html = replaceMetaTag(html, "name", "keywords", keywords);
+  html = html.replace(
+    /<link\s+rel=["']canonical["']\s+href=["'][^"']*["']\s*\/?>/i,
+    `<link rel="canonical" href="${escapeAttr(canonical)}" />`,
+  );
+  html = replaceMetaTag(html, "property", "og:type", "website");
+  html = replaceMetaTag(html, "property", "og:title", profile.pageTitle);
+  html = replaceMetaTag(html, "property", "og:description", profile.metaDescription);
+  html = replaceMetaTag(html, "property", "og:url", canonical);
+  html = replaceMetaTag(html, "property", "og:image", image);
+  html = replaceMetaTag(html, "name", "twitter:title", profile.pageTitle);
+  html = replaceMetaTag(html, "name", "twitter:description", profile.metaDescription);
+  html = replaceMetaTag(html, "name", "twitter:image", image);
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "MedicalClinic",
+        "@id": `${canonical}#clinic`,
+        name: `${cms.hero?.name || "Dr. Farhan Badshah"} @ ${profile.clinicName} (${profile.sector})`,
+        description: profile.metaDescription,
+        url: canonical,
+        image,
+        telephone: profile.phone,
+        priceRange: "$$",
+        medicalSpecialty: "Physiotherapy",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: profile.address,
+          addressLocality: "Islamabad",
+          addressRegion: "Islamabad Capital Territory",
+          postalCode: "44000",
+          addressCountry: "PK",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: profile.geo.latitude,
+          longitude: profile.geo.longitude,
+        },
+        areaServed: profile.nearbySectors,
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+            opens: profile.opens,
+            closes: profile.closes,
+          },
+        ],
+        hasMap: profile.mapsUrl,
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: profile.faqs.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${BASE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Islamabad Clinics", item: `${BASE_URL}/#locations` },
+          { "@type": "ListItem", position: 3, name: profile.sector, item: canonical },
+        ],
+      },
+    ],
+  };
+
+  html = html.replace(
+    /<script\s+type=["']application\/ld\+json["']>[\s\S]*?<\/script>/i,
+    `<script type="application/ld+json">\n${JSON.stringify(schema, null, 2)}\n    </script>`,
+  );
+
+  const clinicBody = `
+<div id="seo-prerender" style="max-width:860px;margin:0 auto;padding:24px;font-family:system-ui,sans-serif;color:#0f172a">
+  <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/#locations">Islamabad Clinics</a> / <span>${escapeHtml(profile.sector)}</span></nav>
+  <main>
+    <h1>${escapeHtml(profile.h1)}</h1>
+    <p>${escapeHtml(profile.intro)}</p>
+    <h2>Clinic Details &amp; Timings</h2>
+    <p><strong>Address:</strong> ${escapeHtml(profile.address)}</p>
+    <p><strong>Timings:</strong> ${escapeHtml(profile.timing)} (${escapeHtml(profile.days)})</p>
+    <p><strong>Phone / WhatsApp:</strong> <a href="tel:${escapeAttr(profile.phone)}">${escapeHtml(profile.phone)}</a></p>
+    <h2>Highlights</h2>
+    <ul>${profile.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("\n      ")}</ul>
+    <h2>Areas Served</h2>
+    <p>${profile.nearbySectors.map((s) => escapeHtml(s)).join(", ")}</p>
+    <h2>Frequently Asked Questions</h2>
+    ${profile.faqs.map((f) => `<div><h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p></div>`).join("\n    ")}
+  </main>
+</div>`;
+
+  return html.replace('<div id="root"></div>', `<div id="root">${clinicBody}</div>`);
+}
+
+function buildSitemapXml(articles = [], clinics = []) {
   const today = new Date().toISOString().slice(0, 10);
   const articleUrls = articles
     .map(
@@ -281,6 +388,17 @@ function buildSitemapXml(articles = []) {
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>`,
+    )
+    .join("\n");
+
+  const clinicUrls = clinics
+    .map(
+      (c) => `  <url>
+    <loc>${BASE_URL}/islamabad/${escapeHtml(c.slug)}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
   </url>`,
     )
     .join("\n");
@@ -296,6 +414,7 @@ function buildSitemapXml(articles = []) {
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
+${clinicUrls}
 ${articleUrls}
 </urlset>
 `;
@@ -333,15 +452,31 @@ function main() {
     console.log(`Prerendered /articles/${slug} -> ${path.relative(ROOT_DIR, outPath)}`);
   }
 
-  // 3. Update dist/sitemap.xml & public/sitemap.xml
-  const sitemapXml = buildSitemapXml(articles);
+  // 3. Prerender each Islamabad sector clinic route -> dist/islamabad/<slug>/index.html
+  const clinicProfiles = fs.existsSync(CLINICS_SEO_PATH)
+    ? JSON.parse(fs.readFileSync(CLINICS_SEO_PATH, "utf8"))
+    : [];
+  for (const profile of clinicProfiles) {
+    const outDir = path.join(DIST_DIR, "islamabad", profile.slug);
+    fs.mkdirSync(outDir, { recursive: true });
+    const outPath = path.join(outDir, "index.html");
+    fs.writeFileSync(
+      outPath,
+      replaceClinicPageHtml(templateHtml, profile, cms),
+      "utf8",
+    );
+    console.log(`Prerendered /islamabad/${profile.slug} -> ${path.relative(ROOT_DIR, outPath)}`);
+  }
+
+  // 4. Update dist/sitemap.xml & public/sitemap.xml
+  const sitemapXml = buildSitemapXml(articles, clinicProfiles);
   fs.writeFileSync(path.join(DIST_DIR, "sitemap.xml"), sitemapXml, "utf8");
   fs.writeFileSync(
     path.join(ROOT_DIR, "public", "sitemap.xml"),
     sitemapXml,
     "utf8",
   );
-  console.log(`Generated sitemap.xml with ${articles.length + 1} URLs`);
+  console.log(`Generated sitemap.xml with ${articles.length + clinicProfiles.length + 1} URLs`);
 }
 
 main();
