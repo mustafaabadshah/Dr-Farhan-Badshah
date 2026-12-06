@@ -92,6 +92,24 @@ export function SeoHead() {
         ],
         "priceRange": "$$",
         "description": seo.metaDescription,
+        "knowsAbout": [
+          "Frozen Shoulder (Adhesive Capsulitis)",
+          "Sports Injury Rehabilitation",
+          "Musculoskeletal Physiotherapy",
+          "Sciatica & Disc Herniation Treatment",
+          "Lower Back & Neck Pain Management",
+          "Post-Surgical Orthopedic Rehabilitation",
+          "ACL & Meniscus Recovery",
+          "Stroke & Neurological Rehabilitation",
+          "Manual Therapy & Kinesiology Taping"
+        ],
+        "areaServed": [
+          { "@type": "City", "name": "Islamabad" },
+          { "@type": "Place", "name": "F-8 Markaz, Islamabad" },
+          { "@type": "Place", "name": "G-8/4, Islamabad" },
+          { "@type": "Place", "name": "New Blue Area, Islamabad" },
+          { "@type": "City", "name": "Rawalpindi" }
+        ],
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Islamabad",
@@ -137,6 +155,9 @@ export function SeoHead() {
         "@type": "MedicalClinic",
         "@id": `https://farhanbadshah.com/#clinic-${idx + 1}`,
         "name": `${hero.name} @ ${c.name}`,
+        "url": seo.canonicalUrl || "https://farhanbadshah.com/",
+        "image": "https://farhanbadshah.com/doc-farhan.png",
+        "priceRange": "$$",
         "medicalSpecialty": "Physiotherapy",
         "telephone": c.phone || contact.phone,
         "address": {
@@ -163,15 +184,33 @@ export function SeoHead() {
         "description": seo.metaDescription,
         "telephone": contact.phone,
         "url": seo.canonicalUrl || "https://farhanbadshah.com/",
-        "areaServed": {
-          "@type": "AdministrativeArea",
-          "name": "Islamabad & Rawalpindi, Pakistan"
-        },
+        "areaServed": [
+          "Islamabad",
+          "F-8 Markaz, Islamabad",
+          "G-8/4, Islamabad",
+          "Blue Area, Islamabad",
+          "F-6, Islamabad",
+          "F-7, Islamabad",
+          "F-10, Islamabad",
+          "Rawalpindi"
+        ],
         "availableService": services.map((s) => ({
           "@type": "MedicalTherapy",
           "name": s.title,
           "description": s.description,
         })),
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://farhanbadshah.com/#webpage",
+        "url": seo.canonicalUrl || "https://farhanbadshah.com/",
+        "name": seo.pageTitle,
+        "description": seo.metaDescription,
+        "inLanguage": "en-PK",
+        "speakable": {
+          "@type": "SpeakableSpecification",
+          "cssSelector": ["h1", "#about", "#faq"]
+        }
       },
       {
         "@type": "FAQPage",

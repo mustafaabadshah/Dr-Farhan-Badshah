@@ -136,23 +136,64 @@ function ArticleDetailPage() {
     }
     scriptEl.textContent = JSON.stringify({
       "@context": "https://schema.org",
-      "@type": "MedicalWebPage",
-      headline: article.title,
-      description: article.description,
-      image: resolvedImage,
-      url: canonical,
-      author: {
-        "@type": "Physician",
-        name: "Dr. Farhan Badshah",
-        url: "https://farhanbadshah.com/",
-        medicalSpecialty: "Physiotherapy & Sports Rehabilitation",
-      },
-      publisher: {
-        "@type": "MedicalBusiness",
-        name: "Dr. Farhan Badshah Physiotherapy Clinic Islamabad",
-        url: "https://farhanbadshah.com/",
-      },
-      datePublished: article.date,
+      "@graph": [
+        {
+          "@type": "MedicalWebPage",
+          "@id": `${canonical}#webpage`,
+          headline: article.title,
+          name: article.title,
+          description: article.description,
+          image: resolvedImage,
+          url: canonical,
+          inLanguage: "en-PK",
+          mainEntityOfPage: canonical,
+          speakable: {
+            "@type": "SpeakableSpecification",
+            cssSelector: ["h1", "article p:first-of-type", "article h2"],
+          },
+          author: {
+            "@type": "Physician",
+            name: "Dr. Farhan Badshah",
+            url: "https://farhanbadshah.com/",
+            medicalSpecialty: "Physiotherapy & Sports Rehabilitation",
+          },
+          reviewedBy: {
+            "@type": "Physician",
+            name: "Dr. Farhan Badshah",
+            url: "https://farhanbadshah.com/",
+          },
+          publisher: {
+            "@type": "MedicalBusiness",
+            name: "Dr. Farhan Badshah Physiotherapy Clinic Islamabad",
+            url: "https://farhanbadshah.com/",
+          },
+          datePublished: article.date,
+          dateModified: article.date,
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Home",
+              item: "https://farhanbadshah.com/",
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Clinical Guides",
+              item: "https://farhanbadshah.com/#articles",
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: article.title,
+              item: canonical,
+            },
+          ],
+        },
+      ],
     });
 
     return () => {
