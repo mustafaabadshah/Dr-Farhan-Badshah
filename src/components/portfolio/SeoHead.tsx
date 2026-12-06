@@ -140,14 +140,7 @@ export function SeoHead() {
           contact.facebookUrl,
           contact.instagramUrl,
           contact.tiktokUrl,
-        ].filter(Boolean),
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "5.0",
-          "reviewCount": String(data.testimonials?.length ? data.testimonials.length * 16 : 48),
-          "bestRating": "5",
-          "worstRating": "1"
-        }
+        ].filter(Boolean)
       },
       ...[...clinics]
         .sort((a, b) => (a.openHour ?? 0) - (b.openHour ?? 0))
@@ -184,6 +177,13 @@ export function SeoHead() {
         "description": seo.metaDescription,
         "telephone": contact.phone,
         "url": seo.canonicalUrl || "https://farhanbadshah.com/",
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "5.0",
+          "reviewCount": String(data.testimonials?.length ? data.testimonials.length * 16 : 48),
+          "bestRating": "5",
+          "worstRating": "1"
+        },
         "areaServed": [
           "Islamabad",
           "F-8 Markaz, Islamabad",
