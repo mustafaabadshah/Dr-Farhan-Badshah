@@ -288,8 +288,7 @@ export const DEFAULT_ARTICLES: ArticleItem[] = [
     category: "MSK Physiotherapy",
     readTime: "5 min read",
     date: "December 2026",
-    imageUrl:
-      "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1200&auto=format&fit=crop&q=80",
+    imageUrl: "/images/frozen-shoulder-physiotherapy.jpg",
     description:
       "Evidence-based guide on Frozen Shoulder (adhesive capsulitis): causes, stages (freezing, frozen, thawing), red flags, and physiotherapy management in Islamabad by Dr. Farhan Badshah.",
     content: `# Frozen Shoulder and Physiotherapy Management
