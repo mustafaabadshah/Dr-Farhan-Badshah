@@ -2,7 +2,6 @@ import { Mail, MapPin, Phone, Facebook, Instagram, Calendar } from "lucide-react
 import { FaWhatsapp } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { useCMS } from "@/lib/cms-store";
-import { Link } from "@tanstack/react-router";
 
 interface FooterProps {
   onOpenBooking?: () => void;

@@ -92,7 +92,7 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
                 Dr. Farhan and his team are ready to discuss your specific condition.
               </div>
             </div>
-            <div className="flex shrink-0 gap-3">
+            <div className="flex shrink-0 flex-wrap justify-center gap-3 sm:justify-end">
               {onOpenBooking && (
                 <Button
                   onClick={onOpenBooking}

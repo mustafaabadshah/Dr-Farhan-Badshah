@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useCMS, type ServiceItem } from "@/lib/cms-store";
+import { useCMS } from "@/lib/cms-store";
 import type { ServiceIconName } from "@/data/portfolioData";
 
 // Explicit static icon mapping

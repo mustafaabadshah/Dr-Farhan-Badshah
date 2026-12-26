@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { useCMS } from "@/lib/cms-store";
-import { Calendar, Phone, Settings } from "lucide-react";
+import { Calendar, Phone } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
-import { Link } from "@tanstack/react-router";
 
 interface FloatingActionBarProps {
   onOpenBooking: () => void;
@@ -11,6 +10,7 @@ interface FloatingActionBarProps {
 export function FloatingActionBar({ onOpenBooking }: FloatingActionBarProps) {
   const { data } = useCMS();
   const [visible, setVisible] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -20,16 +20,24 @@ export function FloatingActionBar({ onOpenBooking }: FloatingActionBarProps) {
         setVisible(false);
       }
     };
+    const handleChatToggle = (e: Event) => {
+      const custom = e as CustomEvent<{ open?: boolean }>;
+      setChatOpen(Boolean(custom.detail?.open));
+    };
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("df:chat-toggle", handleChatToggle);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("df:chat-toggle", handleChatToggle);
+    };
   }, []);
 
-  if (!visible) return null;
+  if (!visible || chatOpen) return null;
 
   return (
     <aside
       aria-label="Quick contact actions"
-      className="fixed bottom-5 right-4 z-40 flex items-center gap-2.5 transition-all duration-300 sm:bottom-6 sm:right-6 animate-in fade-in slide-in-from-bottom-4"
+      className="fixed bottom-5 left-4 z-40 flex items-center gap-2 transition-all duration-300 sm:bottom-6 sm:left-6 sm:gap-2.5 animate-in fade-in slide-in-from-bottom-4"
     >
       {/* Quick Call */}
       <a

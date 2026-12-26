@@ -1,4 +1,4 @@
-import { BadgeCheck, GraduationCap, MapPin, Award } from "lucide-react";
+import { BadgeCheck, GraduationCap, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCMS } from "@/lib/cms-store";
 
@@ -15,7 +15,15 @@ export function AboutSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Stats Row */}
         {stats && stats.length > 0 && (
-          <div className="mb-20 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div
+            className={`mb-20 grid gap-4 ${
+              stats.length === 3
+                ? "grid-cols-1 sm:grid-cols-3"
+                : stats.length === 2
+                  ? "grid-cols-1 sm:grid-cols-2"
+                  : "grid-cols-2 lg:grid-cols-4"
+            }`}
+          >
             {stats.map((s) => (
               <div
                 key={s.id}

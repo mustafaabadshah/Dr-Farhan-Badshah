@@ -36,7 +36,7 @@ export const Route = createFileRoute("/articles/$slug")({
 function ArticleDetailPage() {
   const { slug } = Route.useParams();
   const { data, getWhatsAppUrl } = useCMS();
-  const { articles = [], hero, contact } = data;
+  const { articles = [], hero } = data;
 
   const [bookingOpen, setBookingOpen] = useState(false);
   const [copied, setCopied] = useState(false);

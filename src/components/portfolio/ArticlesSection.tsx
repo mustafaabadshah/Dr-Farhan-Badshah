@@ -4,9 +4,7 @@ import {
   Clock,
   Calendar,
   ArrowRight,
-  X,
   Sparkles,
-  CheckCircle2,
   ExternalLink,
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -32,7 +30,7 @@ interface ArticlesSectionProps {
 
 export function ArticlesSection({ onOpenBooking }: ArticlesSectionProps) {
   const { data, getWhatsAppUrl } = useCMS();
-  const { articles = [], contact, hero } = data;
+  const { articles = [], hero } = data;
 
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [selectedArticle, setSelectedArticle] = useState<ArticleItem | null>(

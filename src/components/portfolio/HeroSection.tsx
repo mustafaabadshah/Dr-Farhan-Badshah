@@ -1,4 +1,9 @@
-import { ArrowRight, CalendarClock, MapPin } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarClock,
+  MapPin,
+  MessageSquareText,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCMS } from "@/lib/cms-store";
 
@@ -21,7 +26,8 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 md:grid-cols-2">
         <div className="order-2 flex flex-col justify-center md:order-1">
           <div className="mb-6 inline-flex w-fit items-center gap-2.5 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 backdrop-blur-sm">
-            <MapPin size={16} className="text-primary" /> {hero.locationBadge || "Islamabad, Pakistan"}
+            <MapPin size={16} className="text-primary" />{" "}
+            {hero.locationBadge || "Islamabad, Pakistan"}
           </div>
 
           <h1
@@ -48,7 +54,8 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
                 size="lg"
                 className="group relative overflow-hidden rounded-full bg-primary px-8 py-3 text-white shadow-xl shadow-primary/30 transition-all duration-300 hover:shadow-2xl hover:shadow-primary/40 hover:-translate-y-1 active:scale-95"
               >
-                <CalendarClock className="mr-2 h-5 w-5" /> {hero.ctaLabel || "Book Appointment"}
+                <CalendarClock className="mr-2 h-5 w-5" />{" "}
+                {hero.ctaLabel || "Book Appointment"}
                 <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
               </Button>
             ) : (
@@ -90,6 +97,26 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
               </Button>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent("df:open-chat"))
+            }
+            className="mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/45 hover:bg-primary/10"
+          >
+            <span className="relative flex items-center text-primary">
+              <MessageSquareText size={16} />
+              <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#25D366]" />
+            </span>
+            <span>
+              Quick question about timings, pain or fees?{" "}
+              <strong className="font-semibold text-primary">
+                Ask AI Assistant
+              </strong>
+            </span>
+            <ArrowRight size={14} className="text-primary" />
+          </button>
         </div>
 
         <div className="relative order-1 mx-auto w-full max-w-sm md:order-2">

@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Menu, X, Shield, Settings } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useCMS } from "@/lib/cms-store";
-import { Link } from "@tanstack/react-router";
 
 interface NavigationProps {
   onOpenBooking?: () => void;
@@ -26,42 +25,46 @@ export function Navigation({ onOpenBooking }: NavigationProps) {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-md transition-all duration-300">
-      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <a href="#top" className="flex items-center gap-2.5">
+      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <a href="#top" className="flex shrink-0 items-center gap-2.5">
           <span
-            className="grid h-9 w-9 place-items-center rounded-xl text-sm font-bold text-primary-foreground shadow-md shadow-primary/25"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-bold text-primary-foreground shadow-md shadow-primary/25"
             style={{ background: "var(--gradient-primary)" }}
           >
             FB
           </span>
-          <span className="font-display text-base font-bold tracking-tight text-foreground sm:text-lg">
+          <span className="whitespace-nowrap font-display text-base font-bold tracking-tight text-foreground sm:text-lg">
             {hero.name}
           </span>
         </a>
 
-        <nav className="hidden items-center gap-6 md:flex">
+        <nav className="hidden items-center gap-5 lg:flex xl:gap-7">
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="whitespace-nowrap text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               {link.label}
             </a>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden shrink-0 items-center gap-3 lg:flex">
           {onOpenBooking ? (
             <Button
               onClick={onOpenBooking}
               size="sm"
-              className="rounded-full px-5 font-semibold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30"
+              className="whitespace-nowrap rounded-full px-5 font-semibold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30"
             >
               Book Appointment
             </Button>
           ) : (
-            <Button asChild size="sm" className="rounded-full px-5 font-semibold">
+            <Button
+              asChild
+              size="sm"
+              className="whitespace-nowrap rounded-full px-5 font-semibold"
+            >
               <a href={contact.whatsappUrl} target="_blank" rel="noreferrer">
                 Book Appointment
               </a>
@@ -73,7 +76,7 @@ export function Navigation({ onOpenBooking }: NavigationProps) {
           type="button"
           aria-label="Toggle menu"
           onClick={() => setOpen((v) => !v)}
-          className="grid h-10 w-10 place-items-center rounded-md text-foreground md:hidden"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-foreground lg:hidden"
         >
           {open ? <X size={20} /> : <Menu size={20} />}
         </button>
@@ -81,7 +84,7 @@ export function Navigation({ onOpenBooking }: NavigationProps) {
 
       <div
         className={cn(
-          "overflow-hidden border-t border-border/60 bg-background md:hidden",
+          "overflow-hidden border-t border-border/60 bg-background lg:hidden",
           open ? "max-h-96" : "max-h-0",
           "transition-[max-height] duration-300 ease-out",
         )}

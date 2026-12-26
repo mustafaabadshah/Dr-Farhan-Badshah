@@ -13,16 +13,12 @@ import { BookingModal } from "@/components/portfolio/BookingModal";
 import { FloatingActionBar } from "@/components/portfolio/FloatingActionBar";
 import { ArticlesSection } from "@/components/portfolio/ArticlesSection";
 import { SeoHead } from "@/components/portfolio/SeoHead";
-import { useCMS } from "@/lib/cms-store";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
 function Index() {
-  const { data } = useCMS();
-  const { hero, contact, services, clinics, seo } = data;
-
   const [bookingOpen, setBookingOpen] = useState(false);
   const [selectedClinic, setSelectedClinic] = useState<string | undefined>();
   const [selectedService, setSelectedService] = useState<string | undefined>();
