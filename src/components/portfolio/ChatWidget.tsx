@@ -1,16 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
+  ArrowUp,
   ArrowUpRight,
-  Clock,
+  Check,
+  Copy,
   ExternalLink,
-  HelpCircle,
-  MapPin,
-  MessageSquareText,
+  MessageCircle,
   RotateCcw,
-  Send,
-  Sparkles,
-  Stethoscope,
   X,
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
@@ -31,34 +28,16 @@ interface UiMessage extends ChatMessage {
   isStreaming?: boolean;
 }
 
-const QUICK_PROMPTS: Array<{ label: string; icon: React.ReactNode }> = [
-  {
-    label: "Clinic timings & locations",
-    icon: <MapPin size={13} className="text-primary" />,
-  },
-  {
-    label: "Which clinic is open now?",
-    icon: <Clock size={13} className="text-primary" />,
-  },
-  {
-    label: "Services & conditions",
-    icon: <Stethoscope size={13} className="text-primary" />,
-  },
-  {
-    label: "Fees & charges",
-    icon: <HelpCircle size={13} className="text-primary" />,
-  },
-  {
-    label: "Education & licenses",
-    icon: <Sparkles size={13} className="text-primary" />,
-  },
-  {
-    label: "Book on WhatsApp",
-    icon: <FaWhatsapp size={13} className="text-[#1ebe5d]" />,
-  },
+const QUICK_PROMPTS = [
+  "Clinic timings & locations",
+  "Which clinic is open now?",
+  "Services & conditions",
+  "Fees & charges",
+  "Education & licenses",
+  "Book on WhatsApp",
 ];
 
-const TEASER_DISMISS_KEY = "df_chat_teaser_dismissed_v2";
+const TEASER_DISMISS_KEY = "df_chat_teaser_dismissed_v3";
 const CHAT_HISTORY_KEY = "df_chat_history_v1";
 const MAX_STORED_MESSAGES = 24;
 
@@ -110,7 +89,6 @@ function getCompactUrlLabel(url: string): string {
 }
 
 function renderInlineFormatting(text: string): React.ReactNode[] {
-  // Tokenize **bold**, *italic*, `code`, markdown links [label](url), and raw https:// URLs safely without innerHTML
   const tokenRegex =
     /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s)]+)/g;
   const parts = text.split(tokenRegex);
@@ -136,7 +114,7 @@ function renderInlineFormatting(text: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="rounded bg-muted px-1.5 py-0.5 font-mono text-[12px] text-foreground"
+          className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[12px] text-foreground"
         >
           {part.slice(1, -1)}
         </code>
@@ -151,7 +129,7 @@ function renderInlineFormatting(text: string): React.ReactNode[] {
           href={mdLink[2]}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-0.5 font-semibold text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
+          className="inline-flex items-center gap-0.5 font-medium text-primary underline decoration-primary/35 underline-offset-2 hover:decoration-primary"
         >
           {mdLink[1]}
           <ArrowUpRight size={12} className="shrink-0" />
@@ -169,7 +147,7 @@ function renderInlineFormatting(text: string): React.ReactNode[] {
               href={cleaned}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 font-semibold text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
+              className="inline-flex items-center gap-0.5 font-medium text-primary underline decoration-primary/35 underline-offset-2 hover:decoration-primary"
             >
               {getCompactUrlLabel(cleaned)}
               <ArrowUpRight size={12} className="shrink-0" />
@@ -194,10 +172,10 @@ function SafeMessageText({ text }: { text: string }) {
     blocks.push(
       <ul
         key={`${keyPrefix}-ul`}
-        className="my-2 space-y-1.5 pl-4 text-[13.5px] leading-relaxed"
+        className="my-1.5 space-y-1 pl-4 text-[14px] leading-[1.5] sm:text-[13.5px]"
       >
         {bullets.map((item, i) => (
-          <li key={i} className="list-disc marker:text-primary">
+          <li key={i} className="list-disc marker:text-primary/70">
             {renderInlineFormatting(item)}
           </li>
         ))}
@@ -220,7 +198,10 @@ function SafeMessageText({ text }: { text: string }) {
     blocks.push(
       <p
         key={`p-${index}`}
-        className={cn("text-[13.5px] leading-[1.55]", index > 0 && "mt-2")}
+        className={cn(
+          "text-[14px] leading-[1.5] sm:text-[13.5px]",
+          index > 0 && "mt-1.5",
+        )}
       >
         {renderInlineFormatting(line)}
       </p>,
@@ -239,27 +220,13 @@ export function ChatWidget() {
   const [showTeaser, setShowTeaser] = useState(false);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [activeMode, setActiveMode] = useState<"llm" | "knowledge" | null>(
     null,
   );
   const [messages, setMessages] = useState<UiMessage[]>(() =>
     loadStoredMessages(),
   );
-
-  useEffect(() => {
-    try {
-      const settled = messages
-        .filter((m) => !m.isStreaming && m.content.trim().length > 0)
-        .slice(-MAX_STORED_MESSAGES);
-      if (settled.length > 0) {
-        sessionStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(settled));
-      } else {
-        sessionStorage.removeItem(CHAT_HISTORY_KEY);
-      }
-    } catch {
-      // sessionStorage unavailable
-    }
-  }, [messages]);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -283,7 +250,7 @@ export function ChatWidget() {
     () => ({
       id: "welcome",
       role: "assistant",
-      content: `Assalam-o-Alaikum! I'm **${data.hero.name}'s** AI assistant.\n\nAsk me anything about **clinic timings**, **Islamabad locations**, **treatments**, **qualifications**, or **fees** — and I'll connect you directly on **WhatsApp** whenever you're ready to book.`,
+      content: `Assalam-o-Alaikum! I'm **${data.hero.name}'s** assistant.\n\nAsk about **clinic timings**, **treatments**, **qualifications**, or **fees** — I can also hand you straight over to **WhatsApp** to book.`,
     }),
     [data.hero.name],
   );
@@ -299,9 +266,37 @@ export function ChatWidget() {
   }, [messages, data.contact.whatsappNumber]);
 
   useEffect(() => {
+    try {
+      const settled = messages
+        .filter((m) => !m.isStreaming && m.content.trim().length > 0)
+        .slice(-MAX_STORED_MESSAGES);
+      if (settled.length > 0) {
+        sessionStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(settled));
+      } else {
+        sessionStorage.removeItem(CHAT_HISTORY_KEY);
+      }
+    } catch {
+      // sessionStorage unavailable
+    }
+  }, [messages]);
+
+  // Notify FloatingActionBar & lock body scroll only on mobile full-screen sheet
+  useEffect(() => {
     window.dispatchEvent(
       new CustomEvent("df:chat-toggle", { detail: { open: isOpen } }),
     );
+    if (!isOpen) return;
+
+    const mq = window.matchMedia("(max-width: 639px)");
+    const applyLock = () => {
+      document.body.style.overflow = mq.matches ? "hidden" : "";
+    };
+    applyLock();
+    mq.addEventListener("change", applyLock);
+    return () => {
+      document.body.style.overflow = "";
+      mq.removeEventListener("change", applyLock);
+    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -318,12 +313,13 @@ export function ChatWidget() {
     return () => window.removeEventListener("df:open-chat", onOpenRequest);
   }, []);
 
+  // Desktop-only subtle teaser after a short delay (never blocks mobile screens)
   useEffect(() => {
     if (isHiddenRoute) return;
     try {
       const dismissed = sessionStorage.getItem(TEASER_DISMISS_KEY);
-      if (!dismissed) {
-        const timer = window.setTimeout(() => setShowTeaser(true), 1200);
+      if (!dismissed && window.matchMedia("(min-width: 640px)").matches) {
+        const timer = window.setTimeout(() => setShowTeaser(true), 2200);
         return () => window.clearTimeout(timer);
       }
     } catch {
@@ -334,7 +330,10 @@ export function ChatWidget() {
   useEffect(() => {
     if (isOpen) {
       setShowTeaser(false);
-      window.setTimeout(() => inputRef.current?.focus(), 80);
+      // Avoid auto-opening mobile keyboard abruptly on sheet entry
+      if (window.matchMedia("(min-width: 640px)").matches) {
+        window.setTimeout(() => inputRef.current?.focus(), 100);
+      }
     }
   }, [isOpen]);
 
@@ -391,6 +390,18 @@ export function ChatWidget() {
     }
   };
 
+  const handleCopy = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === id ? null : prev));
+      }, 1600);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
   const applyMetaWithLiveWhatsApp = (meta: ChatMeta): ChatMeta => ({
     ...meta,
     whatsappUrl: buildWhatsAppLink(
@@ -420,6 +431,10 @@ export function ChatWidget() {
     setMessages([...nextHistory, placeholder]);
     setInput("");
     setIsSending(true);
+
+    if (inputRef.current) {
+      inputRef.current.style.height = "auto";
+    }
 
     const apiPayload: ChatMessage[] = nextHistory
       .slice(-12)
@@ -540,6 +555,12 @@ export function ChatWidget() {
     }
   };
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setInput(e.target.value);
+    e.target.style.height = "auto";
+    e.target.style.height = `${Math.min(e.target.scrollHeight, 96)}px`;
+  };
+
   const lastMessage = displayedMessages[displayedMessages.length - 1];
   const contextualFollowUps =
     !isSending &&
@@ -550,80 +571,72 @@ export function ChatWidget() {
 
   return (
     <>
-      {/* Friendly First-Visit Concierge Teaser Card */}
+      {/* Subtle Desktop-Only Teaser (never crowds mobile viewport) */}
       {!isOpen && showTeaser && (
         <div
           role="status"
-          className="fixed bottom-[86px] right-4 z-40 w-[285px] max-w-[calc(100vw-2rem)] rounded-2xl border border-primary/20 bg-background/95 p-3.5 text-foreground shadow-2xl shadow-primary/15 backdrop-blur-md animate-in fade-in slide-in-from-bottom-3 sm:bottom-[92px] sm:right-6"
+          className="fixed bottom-[76px] right-6 z-40 hidden w-[264px] items-start gap-2.5 rounded-2xl border border-slate-200/90 bg-white p-3 text-foreground shadow-[0_10px_30px_rgba(15,23,42,0.12)] animate-in fade-in slide-in-from-bottom-2 sm:flex"
         >
+          <img
+            src={data.hero.avatarUrl || "/doc-farhan.png"}
+            alt={data.hero.name}
+            className="h-8 w-8 shrink-0 rounded-full object-cover object-top ring-1 ring-primary/15"
+          />
+          <button
+            type="button"
+            onClick={handleOpen}
+            className="min-w-0 flex-1 pr-4 text-left"
+          >
+            <p className="text-[12px] font-semibold text-foreground">
+              Need quick info?
+            </p>
+            <p className="mt-0.5 text-[11.5px] leading-snug text-muted-foreground">
+              Ask about timings, fees, or book on WhatsApp.
+            </p>
+          </button>
           <button
             type="button"
             onClick={dismissTeaser}
             aria-label="Dismiss chat prompt"
-            className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full text-muted-foreground hover:bg-slate-100 hover:text-foreground"
           >
-            <X size={13} />
+            <X size={12} />
           </button>
-          <div className="flex items-start gap-2.5 pr-5">
-            <img
-              src={data.hero.avatarUrl || "/doc-farhan.png"}
-              alt={data.hero.name}
-              className="h-9 w-9 shrink-0 rounded-full border border-primary/25 object-cover object-top"
-            />
-            <div className="min-w-0">
-              <p className="font-display text-xs font-bold text-foreground">
-                Ask Dr. Farhan&apos;s AI Assistant
-              </p>
-              <p className="mt-0.5 text-[11.5px] leading-snug text-muted-foreground">
-                Questions about timings, pain, or fees? Chat here or connect on
-                WhatsApp.
-              </p>
-              <button
-                type="button"
-                onClick={handleOpen}
-                className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11.5px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-              >
-                Start Chat
-                <ArrowUpRight size={12} />
-              </button>
-            </div>
-          </div>
         </div>
       )}
 
-      {/* Floating Chat Panel */}
+      {/* Chat Surface: Native Full-Screen Sheet on Mobile, Restrained Floating Window on Desktop */}
       {isOpen && (
         <section
           role="dialog"
-          aria-modal="false"
+          aria-modal="true"
           aria-label="Dr. Farhan Badshah AI Assistant"
-          className="fixed inset-x-2.5 bottom-[78px] z-50 flex h-[76dvh] max-h-[620px] flex-col overflow-hidden rounded-3xl border border-border/80 bg-background shadow-2xl shadow-primary/20 animate-in fade-in slide-in-from-bottom-4 sm:inset-x-auto sm:bottom-[86px] sm:right-6 sm:h-[630px] sm:max-h-[calc(100dvh-6.2rem)] sm:w-[420px]"
+          className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col bg-white sm:inset-auto sm:bottom-[76px] sm:right-6 sm:h-[560px] sm:max-h-[calc(100dvh-6rem)] sm:w-[380px] sm:overflow-hidden sm:rounded-2xl sm:border sm:border-slate-200/90 sm:shadow-[0_18px_50px_rgba(15,23,42,0.18)]"
         >
-          {/* Header */}
+          {/* Clean, Restrained Header */}
           <header
-            className="flex shrink-0 items-center justify-between px-4 py-3.5 text-primary-foreground"
+            className="flex shrink-0 items-center justify-between gap-2 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-white sm:py-3"
             style={{ background: "var(--gradient-primary)" }}
           >
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-white/60 bg-white/20">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-2 ring-white/40">
                 <img
                   src={data.hero.avatarUrl || "/doc-farhan.png"}
                   alt={data.hero.name}
                   className="h-full w-full object-cover object-top"
                 />
-                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-primary bg-[#25D366]" />
+                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-[1.5px] border-white bg-[#25D366]" />
               </div>
               <div className="min-w-0">
-                <h2 className="truncate font-display text-[15px] font-bold leading-tight">
-                  Dr. Farhan&apos;s Assistant
+                <h2 className="truncate font-display text-[14.5px] font-semibold leading-tight">
+                  {data.hero.name}
                 </h2>
-                <p className="mt-0.5 flex items-center gap-1 text-[11.5px] text-white/90">
-                  <Sparkles size={11} />
+                <p className="truncate text-[11px] text-white/85">
                   {activeMode === "llm"
-                    ? "AI Live · WhatsApp Ready"
+                    ? "AI Assistant · Online"
                     : activeMode === "knowledge"
-                      ? "Clinic Guide · WhatsApp Ready"
-                      : "AI Assistant · WhatsApp Ready"}
+                      ? "Clinic Guide · Online"
+                      : "Clinic Assistant · Online"}
                 </p>
               </div>
             </div>
@@ -633,9 +646,9 @@ export function ChatWidget() {
                 href={headerWhatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="Continue on WhatsApp"
+                title="Open in WhatsApp"
                 aria-label="Continue on WhatsApp"
-                className="grid h-8.5 w-8.5 place-items-center rounded-full bg-[#25D366] text-white shadow-sm transition-transform hover:scale-105"
+                className="grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white transition-colors hover:bg-[#25D366]"
               >
                 <FaWhatsapp size={17} />
               </a>
@@ -643,9 +656,9 @@ export function ChatWidget() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  title="New conversation"
+                  title="New chat"
                   aria-label="Start new conversation"
-                  className="grid h-8.5 w-8.5 place-items-center rounded-full text-white/90 transition-colors hover:bg-white/15 hover:text-white"
+                  className="grid h-9 w-9 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/15 hover:text-white"
                 >
                   <RotateCcw size={15} />
                 </button>
@@ -653,77 +666,73 @@ export function ChatWidget() {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                title="Close chat"
+                title="Close"
                 aria-label="Close chat"
-                className="grid h-8.5 w-8.5 place-items-center rounded-full text-white/90 transition-colors hover:bg-white/15 hover:text-white"
+                className="grid h-9 w-9 place-items-center rounded-full text-white/90 transition-colors hover:bg-white/15 hover:text-white"
               >
-                <X size={18} />
+                <X size={20} />
               </button>
             </div>
           </header>
 
-          {/* Messages */}
+          {/* Calm Thread Canvas */}
           <div
             ref={scrollRef}
             aria-live="polite"
-            className="flex-1 space-y-3.5 overflow-x-hidden overflow-y-auto bg-muted/30 px-3.5 py-4 [scrollbar-width:thin]"
+            className="flex-1 space-y-3 overflow-x-hidden overflow-y-auto bg-slate-50/85 px-4 py-4 [scrollbar-width:thin]"
           >
             {displayedMessages.map((msg) => (
               <div
                 key={msg.id}
                 className={cn(
-                  "flex flex-col gap-2",
+                  "flex flex-col gap-1.5",
                   msg.role === "user" ? "items-end" : "items-start",
                 )}
               >
                 <div
                   className={cn(
-                    "flex max-w-[92%] items-end gap-2",
-                    msg.role === "user" && "justify-end",
+                    "group relative max-w-[85%] break-words px-3.5 py-2.5 [overflow-wrap:anywhere]",
+                    msg.role === "user"
+                      ? "rounded-2xl rounded-br-md bg-primary text-white shadow-xs"
+                      : "rounded-2xl rounded-bl-md border border-slate-200/80 bg-white text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)]",
                   )}
                 >
-                  {msg.role === "assistant" && (
-                    <img
-                      src={data.hero.avatarUrl || "/doc-farhan.png"}
-                      alt=""
-                      aria-hidden="true"
-                      className="mb-0.5 h-6.5 w-6.5 shrink-0 rounded-full border border-border object-cover object-top"
-                    />
+                  {msg.role === "user" ? (
+                    <p className="whitespace-pre-wrap text-[14px] leading-[1.45] sm:text-[13.5px]">
+                      {msg.content}
+                    </p>
+                  ) : msg.content ? (
+                    <SafeMessageText text={msg.content} />
+                  ) : (
+                    <div
+                      className="flex items-center gap-1 py-1"
+                      aria-label="Typing"
+                    >
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.2s]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.1s]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400" />
+                    </div>
                   )}
-                  <div
-                    className={cn(
-                      "min-w-0 break-words rounded-2xl px-3.5 py-2.5 shadow-sm [overflow-wrap:anywhere]",
-                      msg.role === "user"
-                        ? "rounded-br-sm bg-primary text-primary-foreground"
-                        : "rounded-bl-sm border border-border/75 bg-background text-foreground",
-                    )}
-                  >
-                    {msg.role === "user" ? (
-                      <p className="whitespace-pre-wrap text-[13.5px] leading-[1.55]">
-                        {msg.content}
-                      </p>
-                    ) : msg.content ? (
-                      <SafeMessageText text={msg.content} />
-                    ) : (
-                      <div
-                        className="flex items-center gap-1 py-1.5"
-                        aria-label="Typing"
-                      >
-                        <span className="h-2 w-2 animate-bounce rounded-full bg-primary/60 [animation-delay:-0.2s]" />
-                        <span className="h-2 w-2 animate-bounce rounded-full bg-primary/60 [animation-delay:-0.1s]" />
-                        <span className="h-2 w-2 animate-bounce rounded-full bg-primary/60" />
-                      </div>
-                    )}
-                  </div>
                 </div>
 
-                {/* Verified Article / Map / Portal Links */}
+                {/* Subtle Message Actions (Links, WhatsApp pill, Copy) */}
                 {msg.role === "assistant" &&
-                  msg.meta?.links &&
-                  msg.meta.links.length > 0 &&
+                  msg.content &&
                   !msg.isStreaming && (
-                    <div className="flex max-w-[90%] flex-wrap gap-1.5 pl-8">
-                      {msg.meta.links.map((link: ChatActionLink) =>
+                    <div className="flex max-w-[90%] flex-wrap items-center gap-1.5 px-0.5">
+                      {msg.meta?.suggestWhatsApp && (
+                        <a
+                          href={msg.meta.whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3 py-1.5 text-[12px] font-semibold text-white shadow-xs transition-colors hover:bg-[#1ebe5d]"
+                        >
+                          <FaWhatsapp size={13} />
+                          {msg.meta.whatsappReason || "Continue on WhatsApp"}
+                        </a>
+                      )}
+
+                      {msg.meta?.links?.map((link: ChatActionLink) =>
                         link.external ? (
                           isSafeExternalUrl(link.href) ? (
                             <a
@@ -731,7 +740,7 @@ export function ChatWidget() {
                               href={link.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-[11.5px] font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+                              className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11.5px] font-medium text-slate-700 transition-colors hover:border-primary/40 hover:text-primary"
                             >
                               {link.label}
                               <ExternalLink size={11} />
@@ -742,82 +751,59 @@ export function ChatWidget() {
                             key={link.href}
                             to={link.href}
                             onClick={() => setIsOpen(false)}
-                            className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-[11.5px] font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+                            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11.5px] font-medium text-slate-700 transition-colors hover:border-primary/40 hover:text-primary"
                           >
                             {link.label}
                             <ArrowUpRight size={11} />
                           </Link>
                         ),
                       )}
-                    </div>
-                  )}
 
-                {/* Contextual WhatsApp Handoff Card */}
-                {msg.role === "assistant" &&
-                  msg.meta?.suggestWhatsApp &&
-                  !msg.isStreaming && (
-                    <div className="w-full max-w-[92%] pl-8">
-                      <a
-                        href={msg.meta.whatsappUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group flex w-full items-center justify-between gap-2.5 rounded-2xl border border-[#25D366]/40 bg-[#25D366]/10 px-3.5 py-2.5 text-left transition-all hover:border-[#25D366]/65 hover:bg-[#25D366]/16"
-                      >
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#25D366] text-white shadow-sm">
-                            <FaWhatsapp size={18} />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="truncate text-[12.5px] font-bold text-foreground">
-                              {msg.meta.whatsappReason ||
-                                "Continue on WhatsApp"}
-                            </p>
-                            <p className="truncate text-[11px] text-muted-foreground">
-                              Pre-filled summary • {data.contact.phone}
-                            </p>
-                          </div>
-                        </div>
-                        <ArrowUpRight
-                          size={16}
-                          className="shrink-0 text-[#1ebe5d] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        />
-                      </a>
+                      {msg.id !== "welcome" && (
+                        <button
+                          type="button"
+                          onClick={() => void handleCopy(msg.id, msg.content)}
+                          title="Copy reply"
+                          aria-label="Copy reply"
+                          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-700"
+                        >
+                          {copiedId === msg.id ? (
+                            <Check size={12} className="text-emerald-600" />
+                          ) : (
+                            <Copy size={12} />
+                          )}
+                        </button>
+                      )}
                     </div>
                   )}
               </div>
             ))}
 
-            {/* Welcome Quick Prompts Grid */}
+            {/* Clean Quick Chips on Welcome */}
             {!hasUserMessages && (
-              <div className="pl-8 pt-1">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Popular questions
-                </p>
-                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                  {QUICK_PROMPTS.map(({ label, icon }) => (
-                    <button
-                      key={label}
-                      type="button"
-                      onClick={() => void sendMessage(label)}
-                      className="flex items-center gap-2 rounded-xl border border-border/80 bg-background px-3 py-2 text-left text-[12px] font-medium text-foreground shadow-xs transition-all hover:border-primary/50 hover:bg-primary/5 hover:text-primary"
-                    >
-                      <span className="shrink-0">{icon}</span>
-                      <span className="truncate">{label}</span>
-                    </button>
-                  ))}
-                </div>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {QUICK_PROMPTS.map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => void sendMessage(label)}
+                    className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[12.5px] font-medium text-slate-700 transition-colors hover:border-primary/50 hover:text-primary active:bg-primary/5"
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
             )}
 
-            {/* Follow-up Chips */}
+            {/* Contextual Follow-Up Chips */}
             {hasUserMessages && contextualFollowUps.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 pl-8 pt-0.5">
+              <div className="flex flex-wrap gap-1.5 pt-1">
                 {contextualFollowUps.map((chip) => (
                   <button
                     key={chip}
                     type="button"
                     onClick={() => void sendMessage(chip)}
-                    className="rounded-full border border-border bg-background px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                    className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[12px] font-medium text-slate-600 transition-colors hover:border-primary/45 hover:text-primary"
                   >
                     {chip}
                   </button>
@@ -826,95 +812,74 @@ export function ChatWidget() {
             )}
           </div>
 
-          {/* Persistent WhatsApp Bar after conversation starts */}
-          {hasUserMessages && (
-            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border/60 bg-[#25D366]/8 px-3.5 py-2">
-              <span className="text-[11.5px] font-medium text-foreground/85">
-                Need Dr. Farhan&apos;s team directly?
-              </span>
-              <a
-                href={headerWhatsAppUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#25D366] px-3 py-1.5 text-[11.5px] font-bold text-white shadow-sm transition-colors hover:bg-[#1ebe5d]"
-              >
-                <FaWhatsapp size={13} />
-                Continue on WhatsApp
-              </a>
-            </div>
-          )}
-
-          {/* Composer + Medical Trust Disclaimer */}
-          <div className="shrink-0 border-t border-border/70 bg-background px-3 pb-2.5 pt-2.5">
+          {/* Native-Feel Bottom Composer (16px font prevents iOS Safari auto-zoom) */}
+          <div className="shrink-0 border-t border-slate-200/80 bg-white px-3 pb-[max(0.65rem,env(safe-area-inset-bottom))] pt-2.5 sm:pb-2.5">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 void sendMessage();
               }}
-              className="flex items-end gap-2"
+              className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-1.5 pl-3 transition-colors focus-within:border-primary/50 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/15"
             >
               <textarea
                 ref={inputRef}
                 rows={1}
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={handleInputChange}
                 onKeyDown={handleKeyDown}
                 maxLength={1000}
-                placeholder="Ask about timings, pain, fees, degrees..."
-                aria-label="Ask a question"
-                className="max-h-24 min-h-[42px] flex-1 resize-none rounded-2xl border border-input bg-muted/40 px-3.5 py-2.5 text-[13.5px] text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+                placeholder="Ask a question..."
+                aria-label="Message"
+                className="max-h-24 min-h-[28px] flex-1 resize-none bg-transparent py-1 text-[16px] leading-snug text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-[13.5px]"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || isSending}
                 aria-label="Send message"
-                className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-md shadow-primary/25 transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-45"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary text-white transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-slate-300"
               >
-                <Send size={17} />
+                <ArrowUp size={17} strokeWidth={2.5} />
               </button>
             </form>
-            <p className="mt-1.5 text-center text-[10.5px] text-muted-foreground">
-              General clinic info only — not a medical diagnosis.
-            </p>
+            <div className="mt-1.5 flex items-center justify-between gap-2 px-1 text-[10.5px] text-slate-400">
+              <span className="truncate">
+                Clinic info only · not medical advice
+              </span>
+              <a
+                href={headerWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-1 font-medium text-[#16a34a] hover:underline"
+              >
+                <FaWhatsapp size={11} />
+                WhatsApp
+              </a>
+            </div>
           </div>
         </section>
       )}
 
-      {/* Prominent, Clearly Labeled Floating Chat Pill Launcher */}
-      <button
-        type="button"
-        onClick={() => (isOpen ? setIsOpen(false) : handleOpen())}
-        aria-label={
-          isOpen
-            ? "Close AI chat assistant"
-            : "Open Dr. Farhan's AI chat assistant"
-        }
-        aria-expanded={isOpen}
-        className={cn(
-          "fixed bottom-5 right-4 z-50 flex items-center justify-center gap-2 rounded-full text-primary-foreground shadow-xl shadow-primary/35 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/45 active:scale-95 sm:bottom-6 sm:right-6",
-          isOpen
-            ? "h-[52px] w-[52px]"
-            : "h-[54px] px-4.5 ring-4 ring-primary/15 sm:h-[56px] sm:px-5",
-        )}
-        style={{ background: "var(--gradient-primary)" }}
-      >
-        {isOpen ? (
-          <X size={22} />
-        ) : (
-          <>
-            <span className="relative flex items-center">
-              <MessageSquareText size={21} />
-              <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-primary bg-[#25D366]" />
-            </span>
-            <span className="font-display text-sm font-bold tracking-tight whitespace-nowrap sm:hidden">
-              Chat
-            </span>
-            <span className="hidden font-display text-sm font-bold tracking-tight whitespace-nowrap sm:inline">
-              Ask AI Assistant
-            </span>
-          </>
-        )}
-      </button>
+      {/* Sleek, Industry-Standard Floating Launcher (hidden while chat is open!) */}
+      {!isOpen && (
+        <button
+          type="button"
+          onClick={handleOpen}
+          aria-label="Open Dr. Farhan's AI assistant"
+          className="fixed bottom-4 right-4 z-50 flex h-12 items-center gap-2 rounded-full px-4 text-white shadow-[0_8px_24px_rgba(13,92,107,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(13,92,107,0.42)] active:scale-95 sm:bottom-5 sm:right-6"
+          style={{ background: "var(--gradient-primary)" }}
+        >
+          <span className="relative flex items-center">
+            <MessageCircle size={19} strokeWidth={2.2} />
+            <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border border-white bg-[#25D366]" />
+          </span>
+          <span className="whitespace-nowrap font-display text-[13.5px] font-semibold tracking-tight sm:hidden">
+            Chat
+          </span>
+          <span className="hidden whitespace-nowrap font-display text-[13.5px] font-semibold tracking-tight sm:inline">
+            Ask AI
+          </span>
+        </button>
+      )}
     </>
   );
 }

@@ -103,19 +103,17 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
             onClick={() =>
               window.dispatchEvent(new CustomEvent("df:open-chat"))
             }
-            className="mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/45 hover:bg-primary/10"
+            className="mt-5 inline-flex w-fit max-w-full items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-2 text-left text-xs font-medium text-foreground transition-colors hover:border-primary/45 hover:bg-primary/10 sm:text-sm"
           >
-            <span className="relative flex items-center text-primary">
-              <MessageSquareText size={16} />
-              <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#25D366]" />
+            <span className="relative flex shrink-0 items-center text-primary">
+              <MessageSquareText size={15} />
+              <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-[#25D366]" />
             </span>
-            <span>
-              Quick question about timings, pain or fees?{" "}
-              <strong className="font-semibold text-primary">
-                Ask AI Assistant
-              </strong>
+            <span className="truncate">
+              Questions on timings or fees?{" "}
+              <strong className="font-semibold text-primary">Ask AI</strong>
             </span>
-            <ArrowRight size={14} className="text-primary" />
+            <ArrowRight size={13} className="shrink-0 text-primary" />
           </button>
         </div>
 
