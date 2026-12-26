@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCMS } from "@/lib/cms-store";
+import { trackEvent } from "@/lib/analytics";
 import { Calendar, CheckCircle2, Clock, MapPin, Send, Stethoscope } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { toast } from "sonner";
@@ -78,6 +79,12 @@ export function BookingModal({
     const waUrl = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
     setLastWhatsAppUrl(waUrl);
     setSubmitted(true);
+    trackEvent("book_appointment", {
+      clinic,
+      service,
+      preferred_date: preferredDate,
+      page_path: typeof window !== "undefined" ? window.location.pathname : "/",
+    });
     toast.success("Appointment request recorded successfully!");
   };
 

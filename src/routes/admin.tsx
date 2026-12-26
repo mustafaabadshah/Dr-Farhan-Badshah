@@ -1,11 +1,9 @@
 import React, { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  Activity,
   Award,
   BookOpen,
   Calendar,
-  CheckCircle2,
   Clock,
   Code2,
   Copy,
@@ -16,14 +14,11 @@ import {
   GraduationCap,
   HelpCircle,
   Home,
-  Layers,
   LayoutDashboard,
-  type LucideIcon,
   Lock,
   LogOut,
   MapPin,
   Menu,
-  MessageSquare,
   Phone,
   Plus,
   RefreshCw,
@@ -40,13 +35,11 @@ import {
   KeyRound,
   FileSpreadsheet,
   Send,
-  Sparkles,
   TrendingUp,
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import {
   useCMS,
-  DEFAULT_GITHUB_REPO,
   GITHUB_PAT_STORAGE_KEY,
   type ServiceItem,
   type ClinicItem,
@@ -390,11 +383,7 @@ function AdminDashboard() {
   const [livePublishModalOpen, setLivePublishModalOpen] = useState(false);
   const [githubToken, setGithubToken] = useState(() => {
     if (typeof window === "undefined") return "";
-    return (
-      localStorage.getItem(GITHUB_PAT_STORAGE_KEY) ||
-      (import.meta.env.VITE_GITHUB_PAT as string | undefined) ||
-      ""
-    );
+    return localStorage.getItem(GITHUB_PAT_STORAGE_KEY) || "";
   });
   const [isPublishingLive, setIsPublishingLive] = useState(false);
   const [liveCommitMsg, setLiveCommitMsg] = useState(
@@ -407,17 +396,9 @@ function AdminDashboard() {
       githubToken.trim() ||
       (typeof window !== "undefined"
         ? localStorage.getItem(GITHUB_PAT_STORAGE_KEY) || ""
-        : "") ||
-      (import.meta.env.VITE_GITHUB_PAT as string | undefined) ||
-      "";
-    if (!tokenToUse) {
-      toast.error(
-        "Please enter a GitHub Personal Access Token to publish live.",
-      );
-      return;
-    }
+        : "");
     setIsPublishingLive(true);
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && tokenToUse) {
       try {
         localStorage.setItem(GITHUB_PAT_STORAGE_KEY, tokenToUse);
       } catch {}

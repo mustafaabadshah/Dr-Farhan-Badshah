@@ -156,7 +156,10 @@ export interface ArticleItem {
   slug: string;
   category:
     | "Spine & Pain"
+    | "Spine Care"
+    | "MSK Physiotherapy"
     | "Sports Rehab"
+    | "Sports Medicine"
     | "Post-Surgery"
     | "Ergonomics & Posture"
     | "General Wellness";
@@ -256,15 +259,8 @@ const DEFAULT_STATS: StatItem[] = [
   {
     id: "stat-1",
     label: "Clinical Experience",
-    value: "8+ Years",
+    value: "4+ Years",
     description: "Dedicated rehabilitation and clinical physiotherapy practice",
-  },
-  {
-    id: "stat-2",
-    label: "Patients Treated",
-    value: "5,000+",
-    description:
-      "Successful recoveries across sports, orthopedic, and neuro care",
   },
   {
     id: "stat-3",
@@ -1133,14 +1129,34 @@ export const ARTICLES = ${JSON.stringify(data.articles || [], null, 2)};
         (typeof window !== "undefined"
           ? localStorage.getItem(GITHUB_PAT_STORAGE_KEY)
           : "") ||
-        (import.meta.env.VITE_GITHUB_PAT as string | undefined) ||
         "";
+
+      // Prefer serverless endpoint so server-side GITHUB_PAT never leaks into client JS
+      try {
+        const apiRes = await fetch("/api/save-cms", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            data,
+            commitMessage,
+            ...(activeToken ? { token: activeToken } : {}),
+          }),
+        });
+        if (apiRes.ok) {
+          const result = await apiRes.json();
+          if (result.success) {
+            return { success: true, message: result.message };
+          }
+        }
+      } catch {
+        // Fall back to direct browser GitHub API only when user manually entered a token
+      }
 
       if (!activeToken) {
         return {
           success: false,
           message:
-            "No GitHub Personal Access Token found. Please enter a token.",
+            "No GitHub Personal Access Token found. Please enter a token or configure GITHUB_PAT on Vercel.",
         };
       }
 

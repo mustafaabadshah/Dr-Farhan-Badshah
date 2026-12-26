@@ -1,19 +1,18 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useRouter,
-  HeadContent,
-  Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { NotFound } from "@/components/errors/NotFound";
 import { CMSProvider } from "@/lib/cms-store";
+import { trackEvent } from "@/lib/analytics";
 import { Toaster } from "@/components/ui/sonner";
+import { ChatWidget } from "@/components/portfolio/ChatWidget";
 
 function RootNotFoundComponent() {
   return <NotFound />;
@@ -49,7 +48,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         </p>
 
         {/* Error Details (only in development) */}
-        {process.env.NODE_ENV === "development" && (
+        {import.meta.env.DEV && (
           <div className="mt-8 rounded-lg bg-destructive/10 p-4 text-left">
             <p className="text-xs font-mono text-destructive">{error.message}</p>
           </div>
@@ -140,10 +139,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
+  useEffect(() => {
+    const handleGlobalClick = (e: MouseEvent) => {
+      const anchor = (e.target as HTMLElement | null)?.closest("a");
+      if (!anchor) return;
+      const href = anchor.getAttribute("href") || "";
+      const pagePath = window.location.pathname;
+      if (href.includes("wa.me/")) {
+        trackEvent("whatsapp_click", { page_path: pagePath });
+      } else if (href.startsWith("tel:")) {
+        trackEvent("phone_click", { page_path: pagePath });
+      }
+    };
+    document.addEventListener("click", handleGlobalClick);
+    return () => document.removeEventListener("click", handleGlobalClick);
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <CMSProvider>
         <Outlet />
+        <ChatWidget />
         <Toaster position="top-right" richColors />
       </CMSProvider>
     </QueryClientProvider>
