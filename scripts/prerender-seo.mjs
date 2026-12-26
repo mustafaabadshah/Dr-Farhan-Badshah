@@ -468,6 +468,20 @@ function main() {
     console.log(`Prerendered /islamabad/${profile.slug} -> ${path.relative(ROOT_DIR, outPath)}`);
   }
 
+  // 3b. Emit clean SPA shell HTML for /admin (noindex) and /articles so Vercel cleanUrls serves HTTP 200.
+  const adminOutDir = path.join(DIST_DIR, "admin");
+  fs.mkdirSync(adminOutDir, { recursive: true });
+  const adminHtml = templateHtml
+    .replace(/<meta name="robots"[^>]*>/gi, '<meta name="robots" content="noindex, nofollow" />')
+    .replace(/<title>[^<]*<\/title>/i, "<title>Admin Panel | Dr. Farhan Badshah</title>");
+  fs.writeFileSync(path.join(adminOutDir, "index.html"), adminHtml, "utf8");
+  console.log("Generated SPA shell /admin -> dist/admin/index.html (noindex)");
+
+  const articlesIndexDir = path.join(DIST_DIR, "articles");
+  fs.mkdirSync(articlesIndexDir, { recursive: true });
+  fs.writeFileSync(path.join(articlesIndexDir, "index.html"), templateHtml, "utf8");
+  console.log("Generated SPA shell /articles -> dist/articles/index.html");
+
   // 4. Update dist/sitemap.xml & public/sitemap.xml
   const sitemapXml = buildSitemapXml(articles, clinicProfiles);
   fs.writeFileSync(path.join(DIST_DIR, "sitemap.xml"), sitemapXml, "utf8");
