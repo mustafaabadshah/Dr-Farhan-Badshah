@@ -1,4 +1,11 @@
-import { Mail, MapPin, Phone, Facebook, Instagram, Calendar } from "lucide-react";
+import {
+  Mail,
+  MapPin,
+  Phone,
+  Facebook,
+  Instagram,
+  Calendar,
+} from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { useCMS } from "@/lib/cms-store";
@@ -15,7 +22,7 @@ export function Footer({ onOpenBooking }: FooterProps) {
     <footer
       id="contact"
       aria-labelledby="contact-heading"
-      className="scroll-mt-24 text-background md:scroll-mt-24"
+      className="scroll-mt-24 overflow-x-clip text-background md:scroll-mt-24"
       style={{
         background:
           "linear-gradient(135deg, oklch(0.18 0.04 220) 0%, oklch(0.24 0.06 210) 60%, oklch(0.30 0.08 200) 100%)",
@@ -23,7 +30,7 @@ export function Footer({ onOpenBooking }: FooterProps) {
     >
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-24">
         <div className="grid gap-12 md:grid-cols-2 md:items-center">
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-widest text-primary-glow">
               Get in touch
             </p>
@@ -34,7 +41,9 @@ export function Footer({ onOpenBooking }: FooterProps) {
               Ready to start your recovery?
             </h2>
             <p className="mt-6 max-w-md text-base leading-relaxed text-white/75">
-              Message on WhatsApp for the fastest response — typical reply within a few hours. We're here to support your rehabilitation journey.
+              Message on WhatsApp for the fastest response — typical reply
+              within a few hours. We're here to support your rehabilitation
+              journey.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-4">
               <a
@@ -63,42 +72,48 @@ export function Footer({ onOpenBooking }: FooterProps) {
             </div>
           </div>
 
-          <div className="space-y-6">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-sm">
+          <div className="min-w-0 space-y-6">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm sm:p-8">
               <div className="space-y-4">
                 <a
                   href={contact.phoneHref}
-                  className="flex items-center gap-4 rounded-lg px-3 py-2 transition hover:bg-white/10"
+                  className="flex min-w-0 items-center gap-3.5 rounded-lg px-2 py-2 transition hover:bg-white/10 sm:gap-4 sm:px-3"
                 >
-                  <div className="rounded-lg bg-primary-glow/20 p-2.5">
+                  <div className="shrink-0 rounded-lg bg-primary-glow/20 p-2.5">
                     <Phone size={18} className="text-primary-glow" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs text-white/50">Phone</div>
-                    <div className="font-semibold text-white">{contact.phone}</div>
+                    <div className="font-semibold text-white">
+                      {contact.phone}
+                    </div>
                   </div>
                 </a>
 
                 <a
                   href={contact.emailHref}
-                  className="flex items-center gap-4 rounded-lg px-3 py-2 transition hover:bg-white/10"
+                  className="flex min-w-0 items-center gap-3.5 rounded-lg px-2 py-2 transition hover:bg-white/10 sm:gap-4 sm:px-3"
                 >
-                  <div className="rounded-lg bg-primary-glow/20 p-2.5">
+                  <div className="shrink-0 rounded-lg bg-primary-glow/20 p-2.5">
                     <Mail size={18} className="text-primary-glow" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs text-white/50">Email</div>
-                    <div className="font-semibold text-white">{contact.email}</div>
+                    <div className="break-all text-sm font-semibold text-white sm:text-base">
+                      {contact.email}
+                    </div>
                   </div>
                 </a>
 
-                <div className="flex items-center gap-4 rounded-lg px-3 py-2">
-                  <div className="rounded-lg bg-primary-glow/20 p-2.5">
+                <div className="flex min-w-0 items-center gap-3.5 rounded-lg px-2 py-2 sm:gap-4 sm:px-3">
+                  <div className="shrink-0 rounded-lg bg-primary-glow/20 p-2.5">
                     <MapPin size={18} className="text-primary-glow" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs text-white/50">Location</div>
-                    <div className="font-semibold text-white">{contact.city}</div>
+                    <div className="font-semibold text-white">
+                      {contact.city}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -106,7 +121,9 @@ export function Footer({ onOpenBooking }: FooterProps) {
 
             <div className="flex items-center px-2">
               <div className="flex items-center gap-4">
-                <span className="text-xs uppercase tracking-widest text-white/60">Follow</span>
+                <span className="text-xs uppercase tracking-widest text-white/60">
+                  Follow
+                </span>
                 <div className="flex items-center gap-3">
                   {contact.facebookUrl && (
                     <a
@@ -161,7 +178,9 @@ export function Footer({ onOpenBooking }: FooterProps) {
           <span>
             © {new Date().getFullYear()} {hero.name}. All rights reserved.
           </span>
-          <span>Premium Physiotherapy · Evidence-based Rehabilitation · Islamabad</span>
+          <span>
+            Premium Physiotherapy · Evidence-based Rehabilitation · Islamabad
+          </span>
         </div>
       </div>
     </footer>

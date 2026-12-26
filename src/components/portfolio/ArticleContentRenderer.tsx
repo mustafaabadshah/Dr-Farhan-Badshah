@@ -183,14 +183,15 @@ export function ArticleContentRenderer({
       {nodes.map((node, idx) => {
         switch (node.type) {
           case "h1":
+            // Demote body markdown `# ` headings to <h2> so each article page keeps one single <h1>.
             return (
               <div key={idx} className="pt-8 pb-3 border-b-2 border-primary">
-                <h1
+                <h2
                   style={{ fontWeight: 800 }}
                   className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-950 tracking-tight"
                 >
                   {renderInline(node.text)}
-                </h1>
+                </h2>
               </div>
             );
 

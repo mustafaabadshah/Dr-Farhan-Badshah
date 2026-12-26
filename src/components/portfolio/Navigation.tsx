@@ -14,19 +14,19 @@ export function Navigation({ onOpenBooking }: NavigationProps) {
   const [open, setOpen] = useState(false);
 
   const navLinks = [
-    { label: "About", href: "#about" },
-    { label: "Services", href: "#services" },
-    { label: "Locations", href: "#locations" },
-    { label: "Articles", href: "#articles" },
-    { label: "Reviews", href: "#reviews" },
-    { label: "FAQs", href: "#faqs" },
-    { label: "Contact", href: "#contact" },
+    { label: "About", href: "/#about" },
+    { label: "Services", href: "/#services" },
+    { label: "Locations", href: "/#locations" },
+    { label: "Articles", href: "/#articles" },
+    { label: "Reviews", href: "/#reviews" },
+    { label: "FAQs", href: "/#faqs" },
+    { label: "Contact", href: "/#contact" },
   ];
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-md transition-all duration-300">
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <a href="#top" className="flex shrink-0 items-center gap-2.5">
+        <a href="/#top" className="flex shrink-0 items-center gap-2.5">
           <span
             className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-bold text-primary-foreground shadow-md shadow-primary/25"
             style={{ background: "var(--gradient-primary)" }}

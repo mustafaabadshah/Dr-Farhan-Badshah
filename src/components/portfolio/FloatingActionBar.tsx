@@ -37,7 +37,7 @@ export function FloatingActionBar({ onOpenBooking }: FloatingActionBarProps) {
   return (
     <aside
       aria-label="Quick contact actions"
-      className="fixed bottom-5 left-4 z-40 flex items-center gap-2 transition-all duration-300 sm:bottom-6 sm:left-6 sm:gap-2.5 animate-in fade-in slide-in-from-bottom-4"
+      className="fixed bottom-4 left-4 z-40 flex items-center gap-2 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 md:hidden"
     >
       {/* Quick Call */}
       <a
